@@ -94,26 +94,14 @@ DEFAULT_CONFIG = {
     "hive-engine": {
         "local_rpc": "http://localhost:5000",
         "public_rpc": "https://api.hive-engine.com/rpc",
-        "nodes": [
-            "https://herpc.kanibot.com",
-            "https://api.hive-engine.com/rpc",
-            "https://api2.hive-engine.com/rpc",
-            "https://herpc.actifit.io",
-            "https://engine.beeswap.tools",
-            "https://api.hive.blog"
-        ],
+        "nodes": "nodes_hive_engine.json",  # Reference to external file
         "method": "blockchain.getLatestBlockInfo",
         "block_key": "result.blockNumber"
     },
     "blurt": {
         "local_rpc": "http://localhost:8090",
         "public_rpc": "https://rpc.blurt.world",
-        "nodes": [
-            "https://rpc.blurt.world",
-            "https://rpc.blurt.blog",
-            "https://blurt-rpc.saboin.com",
-            "https://rpc.beblurt.com"
-        ],
+        "nodes": "nodes_blurt.json",
         "method": "condenser_api.get_dynamic_global_properties",
         "block_key": "result.head_block_number"
     }
@@ -138,11 +126,39 @@ class NodeMonitor:
         if public_url:
             self.public_nodes = [public_url]
         else:
-            self.public_nodes = chain_config.get("nodes", [chain_config["public_rpc"]])
+            padding_nodes = chain_config.get("nodes", [chain_config["public_rpc"]])
+            self.public_nodes = self.load_nodes_dynamically(padding_nodes)
             
         self.active_public_node = self.public_nodes[0]
         self.method = chain_config["method"]
         self.block_key = chain_config["block_key"]
+        
+    def load_nodes_dynamically(self, nodes_source):
+        """Load nodes from a list, file path, or URL"""
+        if isinstance(nodes_source, list):
+            return nodes_source
+            
+        if isinstance(nodes_source, str):
+            # Check if it's a URL
+            if nodes_source.startswith("http"):
+                try:
+                    print(f"Downloading nodes from {nodes_source}...")
+                    response = requests.get(nodes_source, timeout=10)
+                    if response.status_code == 200:
+                        return response.json()
+                except Exception as e:
+                    print(f"[WARN] Failed to load nodes from URL: {e}")
+            
+            # Check if it's a local file
+            elif os.path.exists(nodes_source):
+                try:
+                    with open(nodes_source, 'r') as f:
+                        return json.load(f)
+                except Exception as e:
+                     print(f"[WARN] Failed to load nodes from file: {e}")
+        
+        # Fallback
+        return [self.config.get(self.chain, {}).get("public_rpc", "http://localhost")]
         
     def get_best_public_node(self):
         """Find the working public node"""
