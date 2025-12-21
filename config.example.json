@@ -1,0 +1,17 @@
+{
+    "hive-engine": {
+        "local_rpc": "http://localhost:5000",
+        "public_rpc": "http://localhost:5000",
+        "public_rpc_alt": "https://api.hive-engine.com/rpc",
+        "method": "blockchain.getLatestBlockInfo",
+        "block_key": "result.blockNumber",
+        "comment": "For public_rpc, you can use any Hive Engine public node"
+    },
+    "blurt": {
+        "local_rpc": "http://localhost:8090",
+        "public_rpc": "https://rpc.blurt.world",
+        "method": "condenser_api.get_dynamic_global_properties",
+        "block_key": "result.head_block_number",
+        "comment": "For Blurt, common public nodes: rpc.blurt.world, rpc.blurt.blog"
+    }
+}
