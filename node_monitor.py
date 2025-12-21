@@ -95,11 +95,12 @@ DEFAULT_CONFIG = {
         "local_rpc": "http://localhost:5000",
         "public_rpc": "https://api.hive-engine.com/rpc",
         "nodes": [
+            "https://herpc.kanibot.com",
             "https://api.hive-engine.com/rpc",
-            "https://api.hive.blog",
-            "https://api.deathwing.me",
-            "https://rpc.ausbit.dev",
-            "https://techcoderx.com"
+            "https://api2.hive-engine.com/rpc",
+            "https://herpc.actifit.io",
+            "https://engine.beeswap.tools",
+            "https://api.hive.blog"
         ],
         "method": "blockchain.getLatestBlockInfo",
         "block_key": "result.blockNumber"
@@ -359,17 +360,38 @@ class NodeMonitor:
         self.print_status(result, clear_screen=False)
     
     def run_continuous(self):
-        """Run continuous monitoring"""
+        """Run continuous monitoring with countdown"""
         print(f"\n{self.t['starting_monitor'].format(interval=self.interval)}")
         print(f"{self.t['ctrl_c_stop']}\n")
         
         try:
+            # Initial check to find a working node immediately
+            if self.get_block_number(self.active_public_node) is None:
+                self.get_best_public_node()
+
             while True:
+                # 1. Perform Sync Check
                 result = self.check_sync()
-                self.print_status(result)
                 
-                print(f"\n{self.t['next_update']} {self.interval}s... (Ctrl+C)")
-                time.sleep(self.interval)
+                # 2. Clear Screen and Update Display (Dashboard Style)
+                if sys.platform != 'win32':
+                    os.system('clear')
+                else:
+                    os.system('cls')
+                
+                self.print_status(result, clear_screen=False)
+                
+                # 3. Countdown Timer
+                # We wait self.interval seconds, updating the line every second
+                for remaining in range(self.interval, 0, -1):
+                    # \r moves cursor to start of line, end='' prevents new line
+                    sys.stdout.write(f"\r{self.t['next_update']} {remaining}s...   ")
+                    sys.stdout.flush()
+                    time.sleep(1)
+                
+                # Clear the countdown line before next update
+                sys.stdout.write("\r" + " " * 40 + "\r")
+                sys.stdout.flush()
                 
         except KeyboardInterrupt:
             print(f"\n\n{self.t['stopped']}")
