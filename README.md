@@ -69,26 +69,40 @@ Options:
 
 ### Configuration
 
-The tool creates a `node_monitor_config.json` file on first run with default settings:
+The tool uses a `node_monitor_config.json` file. You can point the `nodes` field to a local JSON file OR a remote URL (e.g., a GitHub Gist) to keep your node list updated automatically.
+
+Default configuration:
 
 ```json
 {
   "hive-engine": {
     "local_rpc": "http://localhost:5000",
     "public_rpc": "https://api.hive-engine.com/rpc",
+    "nodes": "nodes_hive_engine.json",
     "method": "blockchain.getLatestBlockInfo",
     "block_key": "result.blockNumber"
   },
   "blurt": {
     "local_rpc": "http://localhost:8090",
     "public_rpc": "https://rpc.blurt.world",
+    "nodes": "nodes_blurt.json",
     "method": "condenser_api.get_dynamic_global_properties",
     "block_key": "result.head_block_number"
   }
 }
 ```
 
-You can edit this file to add custom RPC endpoints or support additional blockchains.
+### External Node Lists
+
+You can modify `nodes_hive_engine.json` to add or remove public nodes without touching the code:
+
+```json
+[
+  "https://herpc.kanibot.com",
+  "https://api.hive-engine.com/rpc",
+  "https://api.hive.blog"
+]
+```
 
 ### Example Output
 
@@ -219,26 +233,40 @@ Opciones:
 
 ### Configuración
 
-La herramienta crea un archivo `node_monitor_config.json` en la primera ejecución con la configuración por defecto:
+La herramienta utiliza un archivo `node_monitor_config.json`. Puedes apuntar el campo `nodes` a un archivo JSON local O una URL remota (ej. un GitHub Gist) para mantener tu lista de nodos actualizada automáticamente.
+
+Configuración por defecto:
 
 ```json
 {
   "hive-engine": {
     "local_rpc": "http://localhost:5000",
     "public_rpc": "https://api.hive-engine.com/rpc",
+    "nodes": "nodes_hive_engine.json",
     "method": "blockchain.getLatestBlockInfo",
     "block_key": "result.blockNumber"
   },
   "blurt": {
     "local_rpc": "http://localhost:8090",
     "public_rpc": "https://rpc.blurt.world",
+    "nodes": "nodes_blurt.json",
     "method": "condenser_api.get_dynamic_global_properties",
     "block_key": "result.head_block_number"
   }
 }
 ```
 
-Puedes editar este archivo para agregar endpoints RPC personalizados o soportar blockchains adicionales.
+### Listas de Nodos Externas
+
+Puedes modificar `nodes_hive_engine.json` para añadir o quitar nodos públicos sin tocar el código:
+
+```json
+[
+  "https://herpc.kanibot.com",
+  "https://api.hive-engine.com/rpc",
+  "https://api.hive.blog"
+]
+```
 
 ### Ejemplo de Salida
 
